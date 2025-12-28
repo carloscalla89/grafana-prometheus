@@ -18,7 +18,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "id": 0,
+  "id": 30,
   "links": [],
   "panels": [
     {
@@ -329,5 +329,5 @@
   "timezone": "",
   "title": "Platform Health Center",
   "uid": "platform-health-default-01",
-  "version": 2
+  "version": 6
 }
