@@ -18,7 +18,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "id": 36,
+  "id": 0,
   "links": [],
   "panels": [
     {
@@ -31,7 +31,7 @@
       },
       "id": 1,
       "panels": [],
-      "title": "CPU Capacity Planning (Namespace: Default)",
+      "title": "CPU Capacity Planning (Click en Pod para Detalle)",
       "type": "row"
     },
     {
@@ -39,7 +39,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Si 'Used' está vacío, revisa la conexión con Kubelet/Minikube.",
+      "description": "Haz clic en un Pod para abrir su dashboard histórico.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -112,6 +112,16 @@
               {
                 "id": "custom.width",
                 "value": 372
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "🔍 Ver Detalle Histórico de ${__value.text}",
+                    "url": "/d/pod-history-target?var-pod=${__value.text}&${__all_variables}"
+                  }
+                ]
               }
             ]
           }
@@ -177,7 +187,7 @@
           "refId": "C"
         }
       ],
-      "title": "CPU: Used vs Request vs Limit",
+      "title": "CPU Overview",
       "transformations": [
         {
           "id": "joinByField",
@@ -223,7 +233,7 @@
       },
       "id": 3,
       "panels": [],
-      "title": "Memory Capacity Planning (Namespace: Default)",
+      "title": "Memory Capacity Planning",
       "type": "row"
     },
     {
@@ -231,7 +241,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Comparativa de Memoria.",
+      "description": "",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -284,6 +294,16 @@
               {
                 "id": "custom.width",
                 "value": 366
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "🔍 Ver Detalle Histórico de ${__value.text}",
+                    "url": "/d/pod-history-target?var-pod=${__value.text}&${__all_variables}"
+                  }
+                ]
               }
             ]
           }
@@ -314,7 +334,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(container_memory_working_set_bytes{job=\"kubelet-manual\", exported_namespace=\"default\"}) by (pod)",
+          "expr": "sum(container_memory_working_set_bytes{job=\"kubelet-manual\", exported_namespace=\"default\"}) \r\nby (pod) and on(pod) kube_pod_status_phase{phase=\"Running\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "Used (RAM)",
@@ -340,7 +360,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "sum(kube_pod_container_resource_limits{namespace=\"default\", resource=\"memory\", container!=\"\", pod!=\"\"}) by (pod)",
+          "expr": "sum(kube_pod_container_resource_limits{namespace=\"default\", resource=\"memory\", container!=\"\", pod!=\"\"}) by (pod) and on(pod) kube_pod_status_phase{phase=\"Running\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "Limit (RAM)",
@@ -348,7 +368,7 @@
           "refId": "C"
         }
       ],
-      "title": "Memory: Used vs Request vs Limit",
+      "title": "Memory Overview",
       "transformations": [
         {
           "id": "joinByField",
@@ -389,10 +409,11 @@
   "refresh": "5s",
   "schemaVersion": 42,
   "tags": [
-    "capacity-planning",
-    "requests-limits",
+    "overview",
+    "used-resources",
+    "request-limits",
     "default",
-    "Used Resources"
+    "capacity-planning"
   ],
   "templating": {
     "list": [
@@ -419,6 +440,6 @@
   "timepicker": {},
   "timezone": "",
   "title": "Capacity Planning",
-  "uid": "capacity-planning-fix-02",
-  "version": 14
+  "uid": "capacity-planning-master",
+  "version": 3
 }

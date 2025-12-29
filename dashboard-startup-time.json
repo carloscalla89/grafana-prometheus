@@ -15,90 +15,19 @@
       }
     ]
   },
+  "description": "app_startup_time_seconds (OpenTelemetry/Micrometer Metric) y application_app_startup_time_seconds (MicroProfile SmallRye Metrics)",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "id": 38,
+  "id": 43,
   "links": [],
   "panels": [
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "${DS_PROMETHEUS}"
       },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
-      "id": 4,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "mean"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.3.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
-          "expr": "avg(app_startup_time_seconds{namespace=\"default\", service=~\"$service\"})",
-          "legendFormat": "Promedio Namespace Default",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Tiempo Promedio de Inicio (Solo Default)",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
+      "description": "Lista SOLO los pods que están vivos (Running) en este momento.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -119,16 +48,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "transparent",
+                "color": "green",
                 "value": 0
               },
               {
-                "color": "rgba(237, 129, 40, 0.89)",
-                "value": 2
+                "color": "#EAB839",
+                "value": 0.5
               },
               {
-                "color": "rgba(245, 54, 54, 0.9)",
-                "value": 5
+                "color": "red",
+                "value": 2
               }
             ]
           },
@@ -138,12 +67,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Time"
+              "options": "pod"
             },
             "properties": [
               {
-                "id": "custom.hideFrom.viz",
-                "value": true
+                "id": "displayName",
+                "value": "Pod Activo"
               }
             ]
           },
@@ -155,19 +84,19 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Startup Time"
+                "value": "Tiempo Inicio"
               }
             ]
           }
         ]
       },
       "gridPos": {
-        "h": 14,
+        "h": 9,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 0
       },
-      "id": 2,
+      "id": 1,
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
@@ -183,19 +112,134 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(app_startup_time_seconds{namespace=\"default\", service=~\"$service\"}) by (pod, service)",
+          "expr": "(app_startup_time_seconds{namespace=\"default\"} or application_app_startup_time_seconds{namespace=\"default\"}) and on(pod) kube_pod_status_phase{phase=\"Running\", namespace=\"default\"}",
           "format": "table",
           "instant": true,
-          "legendFormat": "{{pod}}",
+          "legendFormat": "",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Pods Activos (Namespace Default)",
+      "title": "🟢 Pods Activos Ahora Mismo",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "endpoint": true,
+              "instance": true,
+              "job": true,
+              "namespace": true,
+              "phase": true,
+              "service": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        }
+      ],
       "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Muestra la historia de TODOS los pods (vivos o muertos) en el periodo seleccionado.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "always",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "max(\r\n  (app_startup_time_seconds{namespace=\"default\"} or application_app_startup_time_seconds{namespace=\"default\"})\r\n  and on(pod) kube_pod_status_phase{phase=\"Running\", namespace=\"default\"}\r\n) by (job)",
+          "legendFormat": "{{pod}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "📈 Historial Completo (Vivos y Muertos)",
+      "type": "timeseries"
     }
   ],
   "preload": false,
@@ -203,7 +247,8 @@
   "schemaVersion": 42,
   "tags": [
     "quarkus",
-    "default"
+    "otel",
+    "history-fixed"
   ],
   "templating": {
     "list": [
@@ -213,8 +258,8 @@
           "value": "prometheus"
         },
         "includeAll": false,
-        "label": "Datasource",
-        "name": "datasource",
+        "label": "Data Source",
+        "name": "DS_PROMETHEUS",
         "options": [],
         "query": "prometheus",
         "refresh": 1,
@@ -222,39 +267,31 @@
         "type": "datasource"
       },
       {
-        "allValue": ".*",
         "current": {
-          "text": "All",
-          "value": "$__all"
+          "text": "",
+          "value": ""
         },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(app_startup_time_seconds{namespace=\"default\"}, service)",
-        "includeAll": true,
-        "label": "Microservicio",
-        "multi": true,
-        "name": "service",
+        "definition": "",
+        "name": "active_pods",
         "options": [],
         "query": {
-          "query": "label_values(app_startup_time_seconds{namespace=\"default\"}, service)",
-          "refId": "StandardVariableQuery"
+          "qryType": 5,
+          "query": "",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
         "regex": "",
-        "sort": 1,
         "type": "query"
       }
     ]
   },
   "time": {
-    "from": "now-15m",
+    "from": "now-1h",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "",
-  "title": "Startup Time (Default Namespace)",
-  "uid": "startup-analysis-default-v2",
-  "version": 1
+  "title": "Startup Time (OpenTelemetry/Micrometer and MicroProfile/SmallRye Metrics)",
+  "uid": "quarkus-history-fix",
+  "version": 7
 }
